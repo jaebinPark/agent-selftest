@@ -11,6 +11,7 @@
   var MAX_TOTAL = 1e14;
 
   var ERR_TOTAL = '총액을 입력해 주세요';
+  var ERR_TOTAL_MAX = '총액은 100조 원 이하로 입력해 주세요';
   var ERR_PEOPLE = '인원은 2~20명으로 입력해 주세요';
 
   // "100,000" 같은 입력을 정수로. 숫자가 아니면 NaN
@@ -33,7 +34,9 @@
     var tip = input.tipPercent;
     var unit = input.roundUnit;
 
-    if (!Number.isSafeInteger(total) || total <= 0 || total > MAX_TOTAL) return { ok: false, error: ERR_TOTAL };
+    if (typeof total !== 'number' || Number.isNaN(total) || total <= 0) return { ok: false, error: ERR_TOTAL };
+    if (total > MAX_TOTAL) return { ok: false, error: ERR_TOTAL_MAX };   // 아주 긴 숫자(Infinity 포함)도 여기
+    if (!Number.isInteger(total)) return { ok: false, error: ERR_TOTAL };
     if (!Number.isInteger(people) || people < MIN_PEOPLE || people > MAX_PEOPLE) {
       return { ok: false, error: ERR_PEOPLE };
     }
@@ -53,6 +56,8 @@
     TIP_OPTIONS: TIP_OPTIONS,
     ROUND_OPTIONS: ROUND_OPTIONS,
     ERR_TOTAL: ERR_TOTAL,
+    ERR_TOTAL_MAX: ERR_TOTAL_MAX,
+    MAX_TOTAL: MAX_TOTAL,
     ERR_PEOPLE: ERR_PEOPLE,
   };
 

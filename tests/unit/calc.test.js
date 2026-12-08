@@ -1,7 +1,7 @@
 // SPEC.md 9번 완료 기준 8: 계산 함수 단위 테스트
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { calculate, parseAmount, parseCount, ERR_TOTAL, ERR_PEOPLE } = require('../../js/calc.js');
+const { calculate, parseAmount, parseCount, ERR_TOTAL, ERR_TOTAL_MAX, ERR_PEOPLE } = require('../../js/calc.js');
 
 const base = { tipPercent: 0, roundUnit: 1 };
 
@@ -48,13 +48,14 @@ test('기준 5: 총액이 비었거나 0 이하·숫자 아님이면 총액 오�
   }
 });
 
-test('총액 상한: 100조 원까지 정확히 계산, 넘으면 총액 오류', () => {
+test('기준 8·9: 총액 상한 100조 원까지 정확히 계산, 넘으면 상한 안내', () => {
   // 100조 + 10% = 110조, 3명·1,000원 올림 → 36,666,666,667,000원, 남는 돈 1,000원 (손으로 계산한 값)
   assert.deepEqual(calculate({ total: 1e14, people: 3, tipPercent: 10, roundUnit: 1000 }),
     { ok: true, withTip: 110000000000000, perPerson: 36666666667000, leftover: 1000 });
-  assert.equal(calculate({ ...base, total: 1e14 + 1, people: 2 }).error, ERR_TOTAL);
-  assert.equal(calculate({ ...base, total: 9007199254740990, people: 2 }).error, ERR_TOTAL);
-  assert.equal(calculate({ ...base, total: parseAmount('12345678901234567890'), people: 2 }).error, ERR_TOTAL);
+  assert.deepEqual(calculate({ ...base, total: 1e14 + 1, people: 2 }), { ok: false, error: ERR_TOTAL_MAX });
+  assert.equal(calculate({ ...base, total: 9007199254740990, people: 2 }).error, ERR_TOTAL_MAX);
+  assert.equal(calculate({ ...base, total: parseAmount('12345678901234567890'), people: 2 }).error, ERR_TOTAL_MAX);
+  assert.equal(calculate({ ...base, total: parseAmount('9'.repeat(400)), people: 2 }).error, ERR_TOTAL_MAX); // Infinity
 });
 
 test('총액과 인원이 모두 잘못되면 총액 오류를 먼저 보여 준다', () => {

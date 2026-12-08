@@ -47,6 +47,14 @@ test('기준 5: 총액이 비었거나 0이면 총액 안내', async ({ page }) 
   await expect(page.locator('#perPerson')).toBeHidden();
 });
 
+test('기준 9: 총액이 100조 원을 넘으면 상한 안내, 1인당 금액은 숨김', async ({ page }) => {
+  await fill(page, { total: '100000000000001', people: 2 });
+  await expect(page.locator('#message')).toHaveText('총액은 100조 원 이하로 입력해 주세요');
+  await expect(page.locator('#perPerson')).toBeHidden();
+  await fill(page, { total: '100000000000000', people: 2 });
+  await expect(page.locator('#perPerson')).toHaveText('50,000,000,000,000원');
+});
+
 test('기준 6: 결과까지 보인 상태에서 가로 스크롤이 없다', async ({ page }, testInfo) => {
   await fill(page, { total: 1234567, people: 7, tip: '5%', round: '1,000원' });
   await expect(page.locator('#perPerson')).toBeVisible();
