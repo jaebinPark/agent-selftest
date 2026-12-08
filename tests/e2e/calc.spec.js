@@ -1,0 +1,66 @@
+// SPEC.md 9번 완료 기준 1~7 (화면). 6개 조합(chromium·webkit × 360·390·430)에서 실행된다.
+const { test, expect } = require('./fixtures');
+
+async function fill(page, { total, people, tip = '0%', round = '1원' }) {
+  await page.locator('#total').fill(String(total));
+  await page.locator('#people').fill(String(people));
+  await page.getByText(tip, { exact: true }).click();
+  await page.getByText(round, { exact: true }).click();
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('./');
+});
+
+test('기준 1: 100000원 4명 0% 1원 → 1인당 25,000원, 남는 돈 0원 @smoke', async ({ page }) => {
+  await fill(page, { total: 100000, people: 4 });
+  await expect(page.locator('#perPerson')).toHaveText('25,000원');
+  await expect(page.locator('#leftover')).toHaveText('0원');
+  await expect(page.locator('#total')).toHaveValue('100,000');
+});
+
+test('기준 2: 100000원 3명 0% 100원 → 1인당 33,400원, 남는 돈 200원', async ({ page }) => {
+  await fill(page, { total: 100000, people: 3, round: '100원' });
+  await expect(page.locator('#perPerson')).toHaveText('33,400원');
+  await expect(page.locator('#leftover')).toHaveText('200원');
+});
+
+test('기준 3: 50000원 2명 10% 1,000원 → 55,000원 / 28,000원 / 1,000원', async ({ page }) => {
+  await fill(page, { total: 50000, people: 2, tip: '10%', round: '1,000원' });
+  await expect(page.locator('#withTip')).toHaveText('55,000원');
+  await expect(page.locator('#perPerson')).toHaveText('28,000원');
+  await expect(page.locator('#leftover')).toHaveText('1,000원');
+});
+
+test('기준 4: 인원 1명·21명이면 인원 안내, 1인당 금액은 숨김', async ({ page }) => {
+  for (const people of [1, 21]) {
+    await fill(page, { total: 10000, people });
+    await expect(page.locator('#message')).toHaveText('인원은 2~20명으로 입력해 주세요');
+    await expect(page.locator('#perPerson')).toBeHidden();
+  }
+});
+
+test('기준 5: 총액이 비었거나 0이면 총액 안내', async ({ page }) => {
+  await expect(page.locator('#message')).toHaveText('총액을 입력해 주세요'); // 처음 열었을 때
+  await fill(page, { total: 0, people: 4 });
+  await expect(page.locator('#message')).toHaveText('총액을 입력해 주세요');
+  await expect(page.locator('#perPerson')).toBeHidden();
+});
+
+test('기준 6: 결과까지 보인 상태에서 가로 스크롤이 없다', async ({ page }, testInfo) => {
+  await fill(page, { total: 1234567, people: 7, tip: '5%', round: '1,000원' });
+  await expect(page.locator('#perPerson')).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+  await page.screenshot({ path: testInfo.outputPath('result.png'), fullPage: true });
+});
+
+test('기준 7: 금액·인원 칸은 숫자 키패드(inputmode=numeric)', async ({ page }) => {
+  await expect(page.locator('#total')).toHaveAttribute('inputmode', 'numeric');
+  await expect(page.locator('#people')).toHaveAttribute('inputmode', 'numeric');
+});
+
+test('글자를 넣어도 총액 칸에는 숫자만 남는다', async ({ page }) => {
+  await page.locator('#total').fill('12a3,4b5');
+  await expect(page.locator('#total')).toHaveValue('12,345');
+});

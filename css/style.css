@@ -1,10 +1,21 @@
 * { box-sizing: border-box; }
 
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --text: #1d1f23;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --accent: #2563eb;
+  --error: #b91c1c;
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  background: #f6f7f9;
-  color: #1d1f23;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
 }
 
 .app {
@@ -14,3 +25,54 @@ body {
 }
 
 h1 { font-size: 1.5rem; margin: 8px 0 16px; }
+
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.field { display: block; border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+.field:last-child { margin-bottom: 0; }
+.label { display: block; font-size: 0.875rem; color: var(--muted); margin-bottom: 6px; padding: 0; }
+
+.money { display: flex; align-items: center; gap: 8px; }
+.money input {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.25rem;           /* 16px 이상이라 iOS가 확대하지 않음 */
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-align: right;
+}
+.money input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.unit { font-size: 1rem; color: var(--muted); }
+
+.segmented { display: flex; gap: 8px; }
+.segmented label { flex: 1; }
+.segmented input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.segmented span {
+  display: block;
+  text-align: center;
+  padding: 12px 4px;            /* 터치 영역 44px 이상 */
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.segmented input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.segmented input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.message { margin: 0; color: var(--error); }
+.message:empty { display: none; }
+
+.result dl { margin: 0; }
+.row { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row dt { color: var(--muted); }
+.row dd { margin: 0; font-weight: 600; }
+.row.main dt { color: var(--text); font-weight: 600; }
+.row.main dd { font-size: 1.75rem; color: var(--accent); }

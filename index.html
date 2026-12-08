@@ -3,14 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="총액과 인원을 넣으면 1인당 낼 돈을 바로 계산합니다.">
   <title>더치페이 계산기</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <main class="app">
     <h1>더치페이 계산기</h1>
-    <p class="placeholder">준비 중입니다.</p>
+
+    <form id="form" class="card" novalidate autocomplete="off">
+      <label class="field">
+        <span class="label">총액</span>
+        <span class="money">
+          <input id="total" name="total" type="text" inputmode="numeric" pattern="[0-9,]*" maxlength="15"
+                 placeholder="예: 100,000" aria-describedby="message">
+          <span class="unit">원</span>
+        </span>
+      </label>
+
+      <label class="field">
+        <span class="label">인원</span>
+        <span class="money">
+          <input id="people" name="people" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3"
+                 value="2" aria-describedby="message">
+          <span class="unit">명</span>
+        </span>
+      </label>
+
+      <fieldset class="field">
+        <legend class="label">봉사료</legend>
+        <div class="segmented">
+          <label><input type="radio" name="tip" value="0" checked><span>0%</span></label>
+          <label><input type="radio" name="tip" value="5"><span>5%</span></label>
+          <label><input type="radio" name="tip" value="10"><span>10%</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend class="label">올림 단위</legend>
+        <div class="segmented">
+          <label><input type="radio" name="round" value="1" checked><span>1원</span></label>
+          <label><input type="radio" name="round" value="100"><span>100원</span></label>
+          <label><input type="radio" name="round" value="1000"><span>1,000원</span></label>
+        </div>
+      </fieldset>
+    </form>
+
+    <section class="card result" aria-live="polite">
+      <p id="message" class="message"></p>
+      <dl id="result" hidden>
+        <div class="row main"><dt>1인당</dt><dd id="perPerson"></dd></div>
+        <div class="row"><dt>봉사료 포함 총액</dt><dd id="withTip"></dd></div>
+        <div class="row"><dt>모두 낸 뒤 남는 돈</dt><dd id="leftover"></dd></div>
+      </dl>
+    </section>
   </main>
+  <script src="js/calc.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

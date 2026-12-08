@@ -1,0 +1,52 @@
+// 더치페이 계산 (화면과 분리된 순수 함수 — tests/unit/calc.test.js에서 검사)
+// 브라우저에서는 window.DutchCalc, Node에서는 require('./js/calc.js')로 쓴다.
+(function (root) {
+  'use strict';
+
+  var TIP_OPTIONS = [0, 5, 10];        // 봉사료 %
+  var ROUND_OPTIONS = [1, 100, 1000];  // 올림 단위 (원)
+  var MIN_PEOPLE = 2;
+  var MAX_PEOPLE = 20;
+
+  var ERR_TOTAL = '총액을 입력해 주세요';
+  var ERR_PEOPLE = '인원은 2~20명으로 입력해 주세요';
+
+  // "100,000" 같은 입력을 정수로. 숫자가 아니면 NaN
+  function parseAmount(text) {
+    var s = String(text == null ? '' : text).replace(/[,\s]/g, '');
+    return /^\d+$/.test(s) ? Number(s) : NaN;
+  }
+
+  // input: { total, people, tipPercent, roundUnit } (숫자)
+  // 결과: { ok: true, withTip, perPerson, leftover } 또는 { ok: false, error }
+  function calculate(input) {
+    var total = input.total;
+    var people = input.people;
+    var tip = input.tipPercent;
+    var unit = input.roundUnit;
+
+    if (!Number.isSafeInteger(total) || total <= 0) return { ok: false, error: ERR_TOTAL };
+    if (!Number.isInteger(people) || people < MIN_PEOPLE || people > MAX_PEOPLE) {
+      return { ok: false, error: ERR_PEOPLE };
+    }
+    if (TIP_OPTIONS.indexOf(tip) === -1) throw new Error('지원하지 않는 봉사료: ' + tip);
+    if (ROUND_OPTIONS.indexOf(unit) === -1) throw new Error('지원하지 않는 올림 단위: ' + unit);
+
+    var withTip = total + Math.round((total * tip) / 100);
+    var perPerson = Math.ceil(withTip / (people * unit)) * unit;
+    var leftover = perPerson * people - withTip;
+    return { ok: true, withTip: withTip, perPerson: perPerson, leftover: leftover };
+  }
+
+  var api = {
+    calculate: calculate,
+    parseAmount: parseAmount,
+    TIP_OPTIONS: TIP_OPTIONS,
+    ROUND_OPTIONS: ROUND_OPTIONS,
+    ERR_TOTAL: ERR_TOTAL,
+    ERR_PEOPLE: ERR_PEOPLE,
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.DutchCalc = api;
+})(this);
