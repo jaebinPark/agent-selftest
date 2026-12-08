@@ -1,0 +1,55 @@
+# GitHub Pages 배포 (단순형·빌드형 공통)
+# test 작업이 실패하면 deploy 작업은 실행되지 않는다.
+# deploy 작업은 github-pages 환경을 쓰므로, 환경에 필수 검토자를 넣으면 승인 전에는 배포되지 않는다.
+# 외부 Action은 커밋 SHA로 고정한다 (주석은 그 SHA의 버전, 2026-12-08 확인).
+# 빌드형이면 아래 두 곳의 _site를 dist로 바꾼다.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run secret-scan          # 추적 파일 + 빌드 결과물
+      - run: npm run check-sizes
+      - run: npm run browsers -- --with-deps   # 로컬과 같이 node_modules 안에 설치
+      - run: npm test                     # 단위 + E2E, 빌드 결과물(_site)을 대상으로 테스트
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site                     # 테스트한 것과 같은 폴더
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

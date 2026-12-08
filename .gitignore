@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+_site/
+dist/
+test-results/
+playwright-report/
+.agent/
+.claude/settings.local.json
+.claude/worktrees/
+.DS_Store
