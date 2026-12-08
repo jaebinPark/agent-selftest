@@ -7,6 +7,8 @@
   var ROUND_OPTIONS = [1, 100, 1000];  // 올림 단위 (원)
   var MIN_PEOPLE = 2;
   var MAX_PEOPLE = 20;
+  // 총액 상한 100조 원: 봉사료·올림까지 더해도 계산 중간값이 안전한 정수 범위(약 9천조) 안에 있도록
+  var MAX_TOTAL = 1e14;
 
   var ERR_TOTAL = '총액을 입력해 주세요';
   var ERR_PEOPLE = '인원은 2~20명으로 입력해 주세요';
@@ -31,7 +33,7 @@
     var tip = input.tipPercent;
     var unit = input.roundUnit;
 
-    if (!Number.isSafeInteger(total) || total <= 0) return { ok: false, error: ERR_TOTAL };
+    if (!Number.isSafeInteger(total) || total <= 0 || total > MAX_TOTAL) return { ok: false, error: ERR_TOTAL };
     if (!Number.isInteger(people) || people < MIN_PEOPLE || people > MAX_PEOPLE) {
       return { ok: false, error: ERR_PEOPLE };
     }

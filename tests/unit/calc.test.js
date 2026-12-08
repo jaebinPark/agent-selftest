@@ -48,9 +48,13 @@ test('기준 5: 총액이 비었거나 0 이하·숫자 아님이면 총액 오�
   }
 });
 
-test('정밀도 한계를 넘는 총액(16자리 이상)은 총액 오류', () => {
+test('총액 상한: 100조 원까지 정확히 계산, 넘으면 총액 오류', () => {
+  // 100조 + 10% = 110조, 3명·1,000원 올림 → 36,666,666,667,000원, 남는 돈 1,000원 (손으로 계산한 값)
+  assert.deepEqual(calculate({ total: 1e14, people: 3, tipPercent: 10, roundUnit: 1000 }),
+    { ok: true, withTip: 110000000000000, perPerson: 36666666667000, leftover: 1000 });
+  assert.equal(calculate({ ...base, total: 1e14 + 1, people: 2 }).error, ERR_TOTAL);
+  assert.equal(calculate({ ...base, total: 9007199254740990, people: 2 }).error, ERR_TOTAL);
   assert.equal(calculate({ ...base, total: parseAmount('12345678901234567890'), people: 2 }).error, ERR_TOTAL);
-  assert.equal(calculate({ ...base, total: Number.MAX_SAFE_INTEGER, people: 2 }).ok, true);
 });
 
 test('총액과 인원이 모두 잘못되면 총액 오류를 먼저 보여 준다', () => {
