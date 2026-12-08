@@ -7,10 +7,10 @@
     "serve": "node scripts/serve.js _site 4173",
     "secret-scan": "bash scripts/secret-scan.sh",
     "check-sizes": "bash scripts/check-sizes.sh",
-    "browsers": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium webkit",
+    "browsers": "PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.playwright-browsers\" playwright install chromium webkit",
     "test:unit": "node --test tests/unit/",
-    "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test",
-    "test:e2e:remote": "BASE_URL=https://jaebinpark.github.io/agent-selftest/ PLAYWRIGHT_BROWSERS_PATH=0 playwright test --grep @smoke",
+    "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.playwright-browsers\" playwright test",
+    "test:e2e:remote": "BASE_URL=https://jaebinpark.github.io/agent-selftest/ PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.playwright-browsers\" playwright test --grep @smoke",
     "test": "npm run test:unit && npm run test:e2e"
   },
   "devDependencies": {
