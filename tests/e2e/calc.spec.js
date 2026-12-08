@@ -60,7 +60,17 @@ test('기준 7: 금액·인원 칸은 숫자 키패드(inputmode=numeric)', asyn
   await expect(page.locator('#people')).toHaveAttribute('inputmode', 'numeric');
 });
 
-test('글자를 넣어도 총액 칸에는 숫자만 남는다', async ({ page }) => {
-  await page.locator('#total').fill('12a3,4b5');
+test('총액은 입력하는 동안 세 자리마다 쉼표가 들어간다', async ({ page }) => {
+  await page.locator('#total').fill('0012345');
   await expect(page.locator('#total')).toHaveValue('12,345');
+});
+
+test('음수·소수·글자 섞인 총액은 다른 숫자로 바꾸지 않고 총액 안내를 보여 준다', async ({ page }) => {
+  await page.locator('#people').fill('2');
+  for (const bad of ['-100', '1.5', '12a3']) {
+    await page.locator('#total').fill(bad);
+    await expect(page.locator('#total')).toHaveValue(bad);
+    await expect(page.locator('#message')).toHaveText('총액을 입력해 주세요');
+    await expect(page.locator('#perPerson')).toBeHidden();
+  }
 });

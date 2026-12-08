@@ -23,10 +23,12 @@
     return Number(el.value);
   }
 
-  // 총액 칸: 입력하는 동안 숫자만 남기고 세 자리마다 쉼표
+  // 총액 칸: 올바른 숫자일 때만 세 자리마다 쉼표를 넣는다.
+  // 잘못된 입력(-100, 1.5, 12a)은 고치지 않고 그대로 두어 오류 안내가 보이게 한다.
   function formatTotalInput() {
-    var digits = totalInput.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
-    var formatted = digits ? Number(digits).toLocaleString('ko-KR') : '';
+    var n = calc.parseAmount(totalInput.value);
+    if (Number.isNaN(n)) return;
+    var formatted = n.toLocaleString('ko-KR');
     if (formatted !== totalInput.value) totalInput.value = formatted;
   }
 
