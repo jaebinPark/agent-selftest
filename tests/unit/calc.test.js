@@ -1,7 +1,7 @@
 // SPEC.md 9번 완료 기준 8: 계산 함수 단위 테스트
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { calculate, parseAmount, ERR_TOTAL, ERR_PEOPLE } = require('../../js/calc.js');
+const { calculate, parseAmount, parseCount, ERR_TOTAL, ERR_PEOPLE } = require('../../js/calc.js');
 
 const base = { tipPercent: 0, roundUnit: 1 };
 
@@ -59,6 +59,14 @@ test('parseAmount: 쉼표·공백 허용, 숫자 아니면 NaN', () => {
   assert.ok(Number.isNaN(parseAmount('12a')));
   assert.ok(Number.isNaN(parseAmount('-5')));
   assert.ok(Number.isNaN(parseAmount('1.5')));
+});
+
+test('parseCount: 인원은 숫자만, 쉼표·중간 공백이 섞이면 NaN', () => {
+  assert.equal(parseCount('12'), 12);
+  assert.equal(parseCount(' 4 '), 4);
+  assert.ok(Number.isNaN(parseCount('1,2')));
+  assert.ok(Number.isNaN(parseCount('1 2')));
+  assert.ok(Number.isNaN(parseCount('')));
 });
 
 test('지원하지 않는 봉사료·올림 단위는 프로그램 오류로 처리', () => {

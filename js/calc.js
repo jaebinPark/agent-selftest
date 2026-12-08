@@ -17,6 +17,12 @@
     return /^\d+$/.test(s) ? Number(s) : NaN;
   }
 
+  // 인원: 숫자만 허용 ("1,2"처럼 쉼표가 섞이면 NaN). 앞뒤 공백만 무시
+  function parseCount(text) {
+    var s = String(text == null ? '' : text).trim();
+    return /^\d+$/.test(s) ? Number(s) : NaN;
+  }
+
   // input: { total, people, tipPercent, roundUnit } (숫자)
   // 결과: { ok: true, withTip, perPerson, leftover } 또는 { ok: false, error }
   function calculate(input) {
@@ -41,6 +47,7 @@
   var api = {
     calculate: calculate,
     parseAmount: parseAmount,
+    parseCount: parseCount,
     TIP_OPTIONS: TIP_OPTIONS,
     ROUND_OPTIONS: ROUND_OPTIONS,
     ERR_TOTAL: ERR_TOTAL,

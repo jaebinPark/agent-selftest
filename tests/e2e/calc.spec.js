@@ -65,6 +65,15 @@ test('총액은 입력하는 동안 세 자리마다 쉼표가 들어간다', as
   await expect(page.locator('#total')).toHaveValue('12,345');
 });
 
+test('인원에 쉼표·공백이 섞이면 인원 안내를 보여 준다', async ({ page }) => {
+  await page.locator('#total').fill('12000');
+  for (const bad of ['1,2', '1 2']) {
+    await page.locator('#people').fill(bad);
+    await expect(page.locator('#message')).toHaveText('인원은 2~20명으로 입력해 주세요');
+    await expect(page.locator('#perPerson')).toBeHidden();
+  }
+});
+
 test('음수·소수·글자 섞인 총액은 다른 숫자로 바꾸지 않고 총액 안내를 보여 준다', async ({ page }) => {
   await page.locator('#people').fill('2');
   for (const bad of ['-100', '1.5', '12a3']) {

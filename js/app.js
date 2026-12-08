@@ -35,7 +35,7 @@
   function render() {
     var r = calc.calculate({
       total: calc.parseAmount(totalInput.value),
-      people: calc.parseAmount(peopleInput.value),
+      people: calc.parseCount(peopleInput.value),
       tipPercent: checkedValue('tip'),
       roundUnit: checkedValue('round'),
     });
