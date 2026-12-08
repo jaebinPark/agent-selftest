@@ -65,6 +65,24 @@ test('총액은 입력하는 동안 세 자리마다 쉼표가 들어간다', as
   await expect(page.locator('#total')).toHaveValue('12,345');
 });
 
+test('인원 0021을 붙여넣어도 잘리지 않고 21명으로 보아 인원 안내를 보여 준다', async ({ page }) => {
+  await page.locator('#total').fill('12000');
+  await page.locator('#people').fill('0021');
+  await expect(page.locator('#people')).toHaveValue('0021');
+  await expect(page.locator('#message')).toHaveText('인원은 2~20명으로 입력해 주세요');
+  await expect(page.locator('#perPerson')).toBeHidden();
+});
+
+test('13자리 총액을 한 자리씩 쳐도 끝까지 들어가고 붙여넣기와 결과가 같다', async ({ page }) => {
+  await page.locator('#total').pressSequentially('1234567890123');
+  await expect(page.locator('#total')).toHaveValue('1,234,567,890,123');
+  const typed = await page.locator('#perPerson').textContent();
+  await page.locator('#total').fill('1234567890123');
+  await expect(page.locator('#perPerson')).toHaveText(typed);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow, '긴 금액에서도 가로로 넘치면 안 됩니다').toBe(false);
+});
+
 test('인원에 쉼표·공백이 섞이면 인원 안내를 보여 준다', async ({ page }) => {
   await page.locator('#total').fill('12000');
   for (const bad of ['1,2', '1 2']) {

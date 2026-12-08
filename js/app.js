@@ -27,7 +27,8 @@
   // 잘못된 입력(-100, 1.5, 12a)은 고치지 않고 그대로 두어 오류 안내가 보이게 한다.
   function formatTotalInput() {
     var n = calc.parseAmount(totalInput.value);
-    if (Number.isNaN(n)) return;
+    // 너무 큰 수는 쉼표를 넣으면 자릿수가 바뀌므로(정밀도 한계) 그대로 둔다 → 계산에서 총액 오류
+    if (!Number.isSafeInteger(n)) return;
     var formatted = n.toLocaleString('ko-KR');
     if (formatted !== totalInput.value) totalInput.value = formatted;
   }

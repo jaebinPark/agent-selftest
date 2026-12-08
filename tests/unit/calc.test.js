@@ -48,6 +48,11 @@ test('기준 5: 총액이 비었거나 0 이하·숫자 아님이면 총액 오�
   }
 });
 
+test('정밀도 한계를 넘는 총액(16자리 이상)은 총액 오류', () => {
+  assert.equal(calculate({ ...base, total: parseAmount('12345678901234567890'), people: 2 }).error, ERR_TOTAL);
+  assert.equal(calculate({ ...base, total: Number.MAX_SAFE_INTEGER, people: 2 }).ok, true);
+});
+
 test('총액과 인원이 모두 잘못되면 총액 오류를 먼저 보여 준다', () => {
   assert.equal(calculate({ ...base, total: 0, people: 1 }).error, ERR_TOTAL);
 });
