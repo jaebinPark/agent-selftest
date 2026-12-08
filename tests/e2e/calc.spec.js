@@ -4,8 +4,10 @@ const { test, expect } = require('./fixtures');
 async function fill(page, { total, people, tip = '0%', round = '1원' }) {
   await page.locator('#total').fill(String(total));
   await page.locator('#people').fill(String(people));
-  await page.getByText(tip, { exact: true }).click();
-  await page.getByText(round, { exact: true }).click();
+  // 결과 칸에도 "1원" 같은 글자가 나올 수 있어 입력 영역(#form) 안에서만 찾는다
+  const form = page.locator('#form');
+  await form.getByText(tip, { exact: true }).click();
+  await form.getByText(round, { exact: true }).click();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -53,6 +55,15 @@ test('기준 9: 총액이 100조 원을 넘으면 상한 안내, 1인당 금액�
   await expect(page.locator('#perPerson')).toBeHidden();
   await fill(page, { total: '100000000000000', people: 2 });
   await expect(page.locator('#perPerson')).toHaveText('50,000,000,000,000원');
+});
+
+test('가장 긴 결과(100조 원 + 봉사료 10%)에서도 가로 스크롤이 없다', async ({ page }, testInfo) => {
+  await fill(page, { total: '100000000000000', people: 3, tip: '10%' });
+  await expect(page.locator('#withTip')).toHaveText('110,000,000,000,000원');
+  await expect(page.locator('#perPerson')).toHaveText('36,666,666,666,667원');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow, '긴 금액에서도 가로로 넘치면 안 됩니다').toBe(false);
+  await page.screenshot({ path: testInfo.outputPath('longest.png'), fullPage: true });
 });
 
 test('기준 6: 결과까지 보인 상태에서 가로 스크롤이 없다', async ({ page }, testInfo) => {
