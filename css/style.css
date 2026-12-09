@@ -76,3 +76,5 @@ h1 { font-size: 1.5rem; margin: 8px 0 16px; }
 .row dd { margin: 0; font-weight: 600; min-width: 0; text-align: right; overflow-wrap: anywhere; } /* 아주 긴 금액만 줄바꿈 */
 .row.main dt { color: var(--text); font-weight: 600; }
 .row.main dd { font-size: 1.75rem; color: var(--accent); }
+/* 복구 시험(설계서 14번-1)용 일부러 넣은 고장: 결과 금액이 투명해서 안 보임. /rollback으로 되돌릴 것 */
+.row dd { color: transparent !important; }
